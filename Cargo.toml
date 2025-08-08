@@ -1,0 +1,16 @@
+[workspace]
+members = ["lab"]
+resolver = "3"
+
+[workspace.package]
+edition = "2024"
+authors = ["ShizukaKokoro"]
+license = "MIT OR Apache-2.0"
+
+[workspace.dependencies]
+# エラー
+thiserror = "2.0.12"
+
+# テスト
+rstest = "0.26.1"
+pretty_assertions = "1.4.1"
