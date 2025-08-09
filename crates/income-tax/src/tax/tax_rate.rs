@@ -37,34 +37,34 @@ static TAX_EXEMPTION: LazyLock<MultiBlock<Income, u64, 6>> = LazyLock::new(|| {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct IncomeTax(u64);
 
-/// 所得税の計算
+/// 所得税の区間ごとの計算
 ///
 /// 所得税法第89条
-pub fn income_tax(income: &Income) -> IncomeTax {
-    let mut tax = 0;
+pub fn income_tax_block(income: &Income) -> [IncomeTax; 7] {
+    let mut income_tax = [IncomeTax(0); 7];
     // 国税通則法第118条
     let income = Income::new(income.value() - income.value() % 1000);
 
     // 累進課税
     let mut prev_limit = 0;
-    for (limit, rate) in TAX_RATE.iter() {
+    for (index, (limit, rate)) in TAX_RATE.iter().enumerate() {
         if income > *limit {
             let limit = limit.value() + 1;
-            tax += (limit - prev_limit) / 100 * *rate as u64;
+            income_tax[index] = IncomeTax((limit - prev_limit) / 100 * *rate as u64);
             prev_limit = limit;
         } else {
-            tax += (income.value() - prev_limit) / 100 * *rate as u64;
+            income_tax[index] = IncomeTax((income.value() - prev_limit) / 100 * *rate as u64);
             break;
         }
     }
 
-    IncomeTax(tax)
+    income_tax
 }
 
-/// 高速な所得税の計算
+/// 所得税の計算
 ///
 /// 所得税法第89条
-pub fn income_tax_fast(income: &Income) -> IncomeTax {
+pub fn income_tax(income: &Income) -> IncomeTax {
     // 国税通則法第118条
     let income = Income::new(income.value() - income.value() % 1000);
 
@@ -84,10 +84,12 @@ mod tests {
     #[case(Income::new(6500000), IncomeTax(872500))]
     #[case(Income::new(7000000), IncomeTax(974000))]
     fn test_income_tax(#[case] income: Income, #[case] expected: IncomeTax) {
-        let result = income_tax(&income);
+        let result = income_tax_block(&income)
+            .iter()
+            .fold(IncomeTax(0), |acc, &x| IncomeTax(acc.0 + x.0));
         assert_eq!(result, expected);
 
-        let result_fast = income_tax_fast(&income);
+        let result_fast = income_tax(&income);
         assert_eq!(result_fast, expected);
     }
 }
