@@ -6,7 +6,7 @@ use shikiri::multi_block::MultiBlock;
 
 use crate::income::Income;
 
-static TAX_RATE: LazyLock<MultiBlock<Income, u128, 6>> = LazyLock::new(|| {
+static TAX_RATE: LazyLock<MultiBlock<Income, u8, 6>> = LazyLock::new(|| {
     shikiri::multi_block::MultiBlockVec::new(
         vec![
             (Income::new(1950000 - 1), 5),
@@ -20,6 +20,17 @@ static TAX_RATE: LazyLock<MultiBlock<Income, u128, 6>> = LazyLock::new(|| {
     )
     .try_into()
     .unwrap()
+});
+static TAX_EXEMPTION: LazyLock<MultiBlock<Income, u64, 6>> = LazyLock::new(|| {
+    let exemption = [0, 97500, 427500, 636000, 1536000, 2796000];
+    let ranges = TAX_RATE
+        .iter()
+        .map(|(income, _)| *income)
+        .zip(exemption)
+        .collect::<Vec<_>>();
+    shikiri::multi_block::MultiBlockVec::new(ranges, 4796000)
+        .try_into()
+        .unwrap()
 });
 
 /// 所得税
@@ -50,6 +61,19 @@ pub fn income_tax(income: &Income) -> IncomeTax {
     IncomeTax(tax)
 }
 
+/// 高速な所得税の計算
+///
+/// 所得税法第89条
+pub fn income_tax_fast(income: &Income) -> IncomeTax {
+    // 国税通則法第118条
+    let income = Income::new(income.value() - income.value() % 1000);
+
+    let rate = *TAX_RATE.get(income);
+    let exemption = *TAX_EXEMPTION.get(income);
+
+    IncomeTax(income.value() / 100 * rate as u64 - exemption)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -62,5 +86,8 @@ mod tests {
     fn test_income_tax(#[case] income: Income, #[case] expected: IncomeTax) {
         let result = income_tax(&income);
         assert_eq!(result, expected);
+
+        let result_fast = income_tax_fast(&income);
+        assert_eq!(result_fast, expected);
     }
 }
