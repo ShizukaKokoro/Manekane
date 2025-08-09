@@ -23,15 +23,6 @@ impl<T: Ord, U, const N: usize> MultiBlock<T, U, N> {
         }
     }
 
-    /// 複数の範囲の取得
-    ///
-    /// # Returns
-    ///
-    /// 複数の範囲
-    pub fn ranges(&self) -> &MultiRange<T, N> {
-        &self.mr
-    }
-
     /// 取得
     ///
     /// # Arguments
@@ -44,6 +35,11 @@ impl<T: Ord, U, const N: usize> MultiBlock<T, U, N> {
         } else {
             &self.end
         }
+    }
+
+    /// イテレーター
+    pub fn iter(&self) -> impl Iterator<Item = (&T, &U)> {
+        self.mr.iter().zip(self.blocks.iter())
     }
 }
 
@@ -73,15 +69,6 @@ impl<T: Ord, U> MultiBlockVec<T, U> {
         }
     }
 
-    /// 複数の範囲の取得
-    ///
-    /// # Returns
-    ///
-    /// 複数の範囲
-    pub fn ranges(&self) -> &MultiRangeVec<T> {
-        &self.mr
-    }
-
     /// 取得
     ///
     /// # Arguments
@@ -90,6 +77,11 @@ impl<T: Ord, U> MultiBlockVec<T, U> {
     pub fn get(&self, point: T) -> Option<&U> {
         let index = self.mr.index_of(point);
         self.blocks.get(index)
+    }
+
+    /// イテレーター
+    pub fn iter(&self) -> impl Iterator<Item = (&T, &U)> {
+        self.mr.iter().zip(self.blocks.iter())
     }
 }
 

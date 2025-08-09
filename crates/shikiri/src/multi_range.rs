@@ -64,6 +64,11 @@ impl<T: Ord, const N: usize> MultiRange<T, N> {
             }
         }
     }
+
+    /// イテレーター
+    pub fn iter(&self) -> impl Iterator<Item = &T> {
+        self.ranges.iter()
+    }
 }
 
 /// 複数の範囲(Vec)
@@ -125,6 +130,11 @@ impl<T: Ord> MultiRangeVec<T> {
                 start..end
             }
         }
+    }
+
+    /// イテレーター
+    pub fn iter(&self) -> impl Iterator<Item = &T> {
+        self.ranges.iter()
     }
 }
 
