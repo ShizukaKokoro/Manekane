@@ -28,7 +28,7 @@ impl<T: Ord, U, const N: usize> MultiBlock<T, U, N> {
     /// # Arguments
     ///
     /// * `point` - 点
-    pub fn get(&self, point: T) -> &U {
+    pub fn get(&self, point: &T) -> &U {
         let index = self.mr.index_of(point);
         if index < self.blocks.len() {
             &self.blocks[index]
@@ -74,7 +74,7 @@ impl<T: Ord, U> MultiBlockVec<T, U> {
     /// # Arguments
     ///
     /// * `point` - 点
-    pub fn get(&self, point: T) -> Option<&U> {
+    pub fn get(&self, point: &T) -> Option<&U> {
         let index = self.mr.index_of(point);
         self.blocks.get(index)
     }

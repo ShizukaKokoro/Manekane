@@ -68,8 +68,8 @@ pub fn income_tax(income: &Income) -> IncomeTax {
     // 国税通則法第118条
     let income = Income::new(income.value() - income.value() % 1000);
 
-    let rate = *TAX_RATE.get(income);
-    let exemption = *TAX_EXEMPTION.get(income);
+    let rate = *TAX_RATE.get(&income);
+    let exemption = *TAX_EXEMPTION.get(&income);
 
     IncomeTax(income.value() / 100 * rate as u64 - exemption)
 }

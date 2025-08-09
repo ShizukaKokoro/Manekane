@@ -9,5 +9,6 @@
 )]
 #![deny(clippy::correctness, clippy::suspicious)]
 
+pub mod exemption;
 pub mod income;
 pub mod tax;

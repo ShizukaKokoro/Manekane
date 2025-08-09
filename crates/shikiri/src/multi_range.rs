@@ -23,8 +23,8 @@ impl<T: Ord, const N: usize> MultiRange<T, N> {
     /// # Arguments
     ///
     /// * `point` - 点
-    pub fn index_of(&self, point: T) -> usize {
-        match self.ranges.binary_search(&point) {
+    pub fn index_of(&self, point: &T) -> usize {
+        match self.ranges.binary_search(point) {
             Ok(index) => index,
             Err(index) => index,
         }
@@ -35,11 +35,11 @@ impl<T: Ord, const N: usize> MultiRange<T, N> {
     /// # Arguments
     ///
     /// * `point` - 点
-    pub fn range_of(&self, point: T) -> Range<T>
+    pub fn range_of(&self, point: &T) -> Range<T>
     where
         T: Clone + Bounded,
     {
-        match self.ranges.binary_search(&point) {
+        match self.ranges.binary_search(point) {
             Ok(index) => {
                 let start = self.ranges[index].clone();
                 let end = if index == self.ranges.len() {
@@ -90,8 +90,8 @@ impl<T: Ord> MultiRangeVec<T> {
     /// # Arguments
     ///
     /// * `point` - 点
-    pub fn index_of(&self, point: T) -> usize {
-        match self.ranges.binary_search(&point) {
+    pub fn index_of(&self, point: &T) -> usize {
+        match self.ranges.binary_search(point) {
             Ok(index) => index,
             Err(index) => index,
         }
@@ -102,11 +102,11 @@ impl<T: Ord> MultiRangeVec<T> {
     /// # Arguments
     ///
     /// * `point` - 点
-    pub fn range_of(&self, point: T) -> Range<T>
+    pub fn range_of(&self, point: &T) -> Range<T>
     where
         T: Clone + Bounded,
     {
-        match self.ranges.binary_search(&point) {
+        match self.ranges.binary_search(point) {
             Ok(index) => {
                 let start = self.ranges[index].clone();
                 let end = if index == self.ranges.len() {
@@ -173,30 +173,30 @@ mod tests {
     #[test]
     fn test_index_of() {
         let multi_range = MultiRange::new([1, 3, 5, 7, 9]);
-        assert_eq!(multi_range.index_of(0), 0, "[0, 1)");
-        assert_eq!(multi_range.index_of(5), 2, "[5, 7)");
-        assert_eq!(multi_range.index_of(6), 3, "[5, 7)");
-        assert_eq!(multi_range.index_of(10), 5, "[9, 10)");
+        assert_eq!(multi_range.index_of(&0), 0, "[0, 1)");
+        assert_eq!(multi_range.index_of(&5), 2, "[5, 7)");
+        assert_eq!(multi_range.index_of(&6), 3, "[5, 7)");
+        assert_eq!(multi_range.index_of(&10), 5, "[9, 10)");
     }
 
     #[test]
     fn test_index_of_min() {
         let multi_range = MultiRange::new([i32::MIN, 3, 5, 7, 9]);
-        assert_eq!(multi_range.index_of(i32::MIN), 0, "[i32::MIN, 3)");
+        assert_eq!(multi_range.index_of(&i32::MIN), 0, "[i32::MIN, 3)");
     }
 
     #[test]
     fn test_range_of() {
         let multi_range = MultiRange::new([1, 3, 5, 7, 9]);
-        assert_eq!(multi_range.range_of(0), i32::MIN..1);
-        assert_eq!(multi_range.range_of(5), 5..7);
-        assert_eq!(multi_range.range_of(6), 5..7);
-        assert_eq!(multi_range.range_of(10), 9..i32::MAX);
+        assert_eq!(multi_range.range_of(&0), i32::MIN..1);
+        assert_eq!(multi_range.range_of(&5), 5..7);
+        assert_eq!(multi_range.range_of(&6), 5..7);
+        assert_eq!(multi_range.range_of(&10), 9..i32::MAX);
     }
 
     #[test]
     fn test_range_of_min() {
         let multi_range = MultiRange::new([i32::MIN, 3, 5, 7, 9]);
-        assert_eq!(multi_range.range_of(i32::MIN), i32::MIN..3);
+        assert_eq!(multi_range.range_of(&i32::MIN), i32::MIN..3);
     }
 }
