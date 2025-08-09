@@ -6,7 +6,3 @@ authors.workspace = true
 license.workspace = true
 
 [dependencies]
-
-[features]
-default = ["r7"]
-r7 = []
