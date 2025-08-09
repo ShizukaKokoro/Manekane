@@ -17,3 +17,6 @@ thiserror = "2.0.12"
 # テスト
 rstest = "0.26.1"
 pretty_assertions = "1.4.1"
+
+# 自作
+shikiri = { path = "crates/shikiri" }

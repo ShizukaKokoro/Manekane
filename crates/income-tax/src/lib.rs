@@ -8,3 +8,6 @@
     clippy::style
 )]
 #![deny(clippy::correctness, clippy::suspicious)]
+
+pub mod income;
+pub mod tax;
